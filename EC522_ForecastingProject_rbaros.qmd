@@ -1,0 +1,92 @@
+---
+title: "Forecasting Project Proposal"
+author: "Regan Baros"
+date: November 6, 2026
+format:
+  html:
+    toc: true
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+---
+
+# United States $CO_2$ Emissions Forecast for 2027
+
+## Target Variable
+
+**Variable:** The target varible for this forecast is annual $CO_2$ emissions in the United States burning fossil fuels and industrial processes.
+
+**Units:** Million metric tons of $CO_2$ (MtCO₂) per year.
+
+**Geographic scope:** United States
+
+## Who wants the forecast?
+
+The forecast would be useful for the Environmental Protection Agency (EPA) to evaluate policy options to reduce $CO_2$ emissions. These metrics would be used for a baseline to inform planning on how policy could be implemented.
+
+## Data Sources
+
+This data came from Our World in Data. There were no specific permissions required to download the data set. <https://ourworldindata.org/co2-emissions>
+
+## Frequency and Sample
+
+The full data set contains information globally starting in the 1750's. For the purpose of this project, I chose to focus on the United States $CO_2$ emissions. The data being analyzed is annual with dates from 1990 to 2024 and 35 observations. 1990 was selected as the first date due to data quality and relevance to current climate conditions.
+
+## Forecast Horizons
+
+The forecast horizon would e h = 3 steps ahead for a single year value, which is emissions for 2027. This is the ideal forecast horizon for planning, reporting, and policy implementing purposes.
+
+## Candidate Predictors
+
+Some candidate predictors could include population growth, other pollutant emissions, electricity generation, natural gas prices, and EV sales.
+
+Candidate predictors such as population growth and other pollutant emissions such as coal, land uses change, GDP, and population were included in the data set used for this forecast project. GDP and population would be useful indicators to understand what volume of goods people are demanding which can help inform pollution emissions. Looking at the rate of other pollutant emissions will also give a good idea of what $CO_2$ emissions could look like.
+
+Electricity generation can be helpful in understanding what energy is being demanded and how this could influence $CO_2$ emissions. <https://www.eia.gov/electricity/annual/>
+
+Natural gas prices serve as a candidate predictor due to price changes and industries switching fuel options to keep costs low. <https://www.eia.gov/dnav/ng/hist/rngwhhdm.htm>
+
+Similarly, consumers switching from gasoline-powered vehicles to electric vehicles has a significant impact on reducing $CO_2$ emissions. <https://www.bts.gov/content/gasoline-hybrid-and-electric-vehicle-sales>
+
+## Time-Series Plot
+
+```{r, include=FALSE, warning=FALSE, eval=TRUE, echo=FALSE}
+library(tidyverse)
+library(readr)
+library(dplyr)
+library(fpp3)
+library(ggplot2)
+
+energy_raw <- read_csv("data/owid-co2-data.csv")
+
+# Clean Data
+energy_clean <- energy_raw |>
+  filter(country == "United States") |>
+  filter(year >= "1990")
+
+energy <- energy_clean |>
+  select(country, year, co2)
+```
+
+```{r, eval=TRUE, echo=FALSE, warning=FALSE}
+energy |>
+  as_tsibble(index = year, key = country) |>
+  autoplot(co2) +
+  labs(
+    title = "CO2 Emissions in the United States",
+    subtitle = "From 1990 to 2024",
+    y = "CO2 emissions", 
+    x = "Time") +
+  theme_minimal()
+```
+
+## Citations
+
+Bureau of Transportation Statistics. (n.d.). *Hybrid-electric, plug-in hybrid-electric and electric vehicle sales* \[Data set\]. U.S. Department of Transportation. Retrieved November 6, 2026, from <https://www.bts.gov/content/gasoline-hybrid-and-electric-vehicle-sales>
+
+Ritchie, H., & Roser, M. (2020). CO₂ emissions. *Our World in Data*. <https://ourworldindata.org/co2-emissions>
+
+U.S. Energy Information Administration. (n.d.). *Henry Hub natural gas spot price (dollars per million Btu)* \[Data set\]. U.S. Department of Energy. Retrieved November 6, 2026, from <https://www.eia.gov/dnav/ng/hist/rngwhhdm.htm>
+
+U.S. Energy Information Administration. (2026, October 21). *Electric power annual 2025*. U.S. Department of Energy. <https://www.eia.gov/electricity/annual/>
